@@ -2423,9 +2423,9 @@ async function addManualApplicant() {
               "text/plain;charset=utf-8"
           },
           body: JSON.stringify({
-            name: trimmedName,
-            checked: true
-          })
+  action: "manualAdd",
+  name: trimmedName
+})
         }
       );
 
