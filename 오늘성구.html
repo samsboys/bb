@@ -1187,8 +1187,9 @@ function convertSpeechReferences(text) {
 
   // 2-1. 괄호로 시작하면 닫는 괄호까지 내용 전체 제거
 result = result.replace(/\([^)]*\)/g, "");
+  
+  // 2-2. 괄호 밖 성구를 한글 숫자 발음으로 변환
 
-// 2-2. 숫자를 한국어 한자어 수사로 변환
 function numberToKorean(num) {
 
   const digits = [
@@ -1198,8 +1199,12 @@ function numberToKorean(num) {
 
   const units = ["", "십", "백", "천"];
 
-  let str = String(Number(num));
-  let output = "";
+  let number = Number(num);
+
+  if (number === 0) return "영";
+
+  let result = "";
+  let str = String(number);
 
   for (let i = 0; i < str.length; i++) {
 
@@ -1208,56 +1213,41 @@ function numberToKorean(num) {
 
     if (digit === 0) continue;
 
-    output +=
-      (digit === 1 && position > 0 ? "" : digits[digit]) +
-      units[position];
-  }
-
-  return output;
-}
-
-// 2-3. 괄호 밖 성구를 음성 읽기용으로 변환
-const speechReferencePattern = new RegExp(
-  `(${bookPattern})\\s*(\\d+)\\s*:\\s*(\\d+)(?:\\s*[-–]\\s*(\\d+))?`,
-  "g"
-);
-
-result = result.replace(
-  speechReferencePattern,
-  (match, book, chapter, verse, endVerse) => {
-
-    let reading =
-      `${book} ${numberToKorean(chapter)} 장 ` +
-      `${numberToKorean(verse)} 절`;
-
-    if (endVerse) {
-      reading += `에서 ${numberToKorean(endVerse)} 절`;
+    if (position === 0) {
+      result += digits[digit];
+    } else {
+      result += (digit === 1 ? "" : digits[digit]) + units[position];
     }
-
-    return reading;
   }
-);
+
+  return result;
+}
   
 // 3. 마지막 파수대 참조 부분만 제외
-// 예: 「파24.09」 29면 14-16항
-// 예: 파25.04 3-4면 8항
+// 예: 「파24.04」 18면 13-14항
+result = result.replace(/「파\d{2}\.\d{2}」[\s\S]*$/, "");
 
-result = result.replace(
-  /(?:「파\d{2}\.\d{2}」|파\d{2}\.\d{2}\s+\d+(?:-\d+)?면)[\s\S]*$/,
-  ""
-);
+ // 4. 대시로 시작하는 성구 참조 제외
+// 예: — 데살로니가 전서 5:13
+// 예: —히브리 11:1,6.
+// 예: - 사도 10:28.
 
-// 4. — 뒤에 성경 책 이름이 나오면 성구 참조 제거
 const dashReferencePattern = new RegExp(
-  `—\\s*(?:${bookPattern})\\s*\\d+\\s*:\\s*\\d+(?:\\s*[-–]\\s*\\d+)?(?:\\s*[,;]\\s*(?:\\d+\\s*:\\s*)?\\d+(?:\\s*[-–]\\s*\\d+)?)*\\.?`,
+  `[—–-]\\s*(?:${bookPattern})\\s*\\d+\\s*:\\s*\\d+(?:\\s*[-–]\\s*\\d+)?(?:\\s*,\\s*\\d+)*(?:\\.)?`,
   "g"
 );
 
 result = result.replace(dashReferencePattern, "");
-  
-// 4. —부터 마침표(.) 또는 굵은 글씨 끝(**)까지 제외
-result = result.replace(/—[^.*]*(?:\.|\*\*|$)/g, "");
 
+// 4-1. 괄호 안에 여러 성구가 있는 경우도 제외
+
+const parenthesisReferencePattern = new RegExp(
+  `\\(\\s*(?:${bookPattern})\\s*\\d+\\s*:\\s*\\d+(?:\\s*[-–]\\s*\\d+)?(?:\\s*[;,]\\s*(?:(?:${bookPattern})\\s*)?\\d+(?:\\s*[-–]\\s*\\d+)?)*\\s*\\)`,
+  "g"
+);
+
+result = result.replace(parenthesisReferencePattern, "");
+  
   // 5. 공백 정리
   result = result
     .replace(/[ \t]{2,}/g, " ")
