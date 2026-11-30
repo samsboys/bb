@@ -1187,9 +1187,8 @@ function convertSpeechReferences(text) {
 
   // 2-1. 괄호로 시작하면 닫는 괄호까지 내용 전체 제거
 result = result.replace(/\([^)]*\)/g, "");
-  
-// 2-2. 괄호 밖 성구를 한글 숫자 발음으로 변환
 
+// 2-2. 숫자를 한국어 한자어 수사로 변환
 function numberToKorean(num) {
 
   const digits = [
@@ -1199,12 +1198,8 @@ function numberToKorean(num) {
 
   const units = ["", "십", "백", "천"];
 
-  let number = Number(num);
-
-  if (number === 0) return "영";
-
-  let result = "";
-  let str = String(number);
+  let str = String(Number(num));
+  let output = "";
 
   for (let i = 0; i < str.length; i++) {
 
@@ -1213,15 +1208,35 @@ function numberToKorean(num) {
 
     if (digit === 0) continue;
 
-    if (position === 0) {
-      result += digits[digit];
-    } else {
-      result += (digit === 1 ? "" : digits[digit]) + units[position];
-    }
+    output +=
+      (digit === 1 && position > 0 ? "" : digits[digit]) +
+      units[position];
   }
 
-  return result;
+  return output;
 }
+
+// 2-3. 괄호 밖 성구를 음성 읽기용으로 변환
+const speechReferencePattern = new RegExp(
+  `(${bookPattern})\\s*(\\d+)\\s*:\\s*(\\d+)(?:\\s*[-–]\\s*(\\d+))?`,
+  "g"
+);
+
+result = result.replace(
+  speechReferencePattern,
+  (match, book, chapter, verse, endVerse) => {
+
+    let reading =
+      `${book} ${numberToKorean(chapter)} 장 ` +
+      `${numberToKorean(verse)} 절`;
+
+    if (endVerse) {
+      reading += `에서 ${numberToKorean(endVerse)} 절`;
+    }
+
+    return reading;
+  }
+);
   
 // 3. 마지막 파수대 참조 부분만 제외
 // 예: 「파24.04」 18면 13-14항
