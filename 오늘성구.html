@@ -1247,7 +1247,7 @@ result = result.replace(
   ""
 );
 
-// 4. — 뒤에 있는 성구 참조만 제거
+// 4. — 뒤에 성경 책 이름이 나오면 성구 참조 제거
 const dashReferencePattern = new RegExp(
   `—\\s*(?:${bookPattern})\\s*\\d+\\s*:\\s*\\d+(?:\\s*[-–]\\s*\\d+)?(?:\\s*[,;]\\s*(?:\\d+\\s*:\\s*)?\\d+(?:\\s*[-–]\\s*\\d+)?)*\\.?`,
   "g"
