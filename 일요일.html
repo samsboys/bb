@@ -4261,17 +4261,19 @@ function closeVolunteerApply() {
 
 async function submitVolunteerApplication() {
    
-/* 일요일(0)에만 봉사 신청 제출을 허용합니다. */
-  const today =
-    new Date().getDay();
-  if (
-    today !== 0
-  ) {
-    alert(
-      "제출 : 일요만 가능"
-    );
-    return;
-  }
+/* 토요일(6)과 일요일(0)에 봉사 신청 제출을 허용합니다. */
+const today =
+  new Date().getDay();
+
+if (
+  today !== 6 &&
+  today !== 0
+) {
+  alert(
+    "제출 : 토요일과 일요일만 가능"
+  );
+  return;
+}
    
 
   const button =
