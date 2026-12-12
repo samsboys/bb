@@ -769,9 +769,16 @@ body.dark-mode #content .talk-divider {
   color: #ffffff !important;
 }
 
-.talk-role-label {
-  font-size: 15px !important;
-}   
+/* 2027년 집회 시간 안내 깜빡임 */
+@keyframes blink2027 {
+  50% {
+    opacity: 0;
+  }
+}
+
+.blink-2027 {
+  animation: blink2027 1s infinite;
+}
  
   </style>
    
@@ -1193,6 +1200,7 @@ content.appendChild(subtitle);
 // 2027년부터 적용되는 시간 안내 (B4)
 const subtitle2027 = document.createElement("div");
 subtitle2027.textContent = "2027년부터 토요일 오후 7:00";
+subtitle2027.className = "blink-2027";
 subtitle2027.style.textAlign = "center";
 subtitle2027.style.fontWeight = "bold";
 subtitle2027.style.marginBottom = "20px";
