@@ -4270,9 +4270,8 @@ function closeVolunteerApply() {
    봉사 신청 제출
    체크한 순간이 아니라 제출할 때만 서버에 반영합니다.
 ========================================================= */
-
 async function submitVolunteerApplication() {
-   
+
 /* 화요일(2)과 일요일(0)에만 봉사 신청 제출을 허용합니다. */
   const today =
     new Date().getDay();
@@ -4285,7 +4284,7 @@ async function submitVolunteerApplication() {
     );
     return;
   }
-   
+
    const button =
     document.getElementById(
       "volunteerSubmitButton"
